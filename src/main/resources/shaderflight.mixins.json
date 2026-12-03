@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.shaderflight.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["MinecraftMixin", "CameraMixin", "GameRendererMixin", "GuiMixin", "HudMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

@@ -1,0 +1,26 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.18.2'
+}
+version = '0.5.2+26.3'
+group = 'dev.shaderflight'
+repositories {
+    mavenCentral()
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+}
+dependencies {
+    minecraft 'com.mojang:minecraft:26.3'
+    implementation 'net.fabricmc:fabric-loader:0.19.5'
+    implementation 'net.fabricmc.fabric-api:fabric-api:0.165.0+26.3'
+    compileOnly 'maven.modrinth:YL57xq9U:vTN4NRGW'
+}
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    withSourcesJar()
+}
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}

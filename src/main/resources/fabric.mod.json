@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "shaderflight",
+  "version": "0.5.2+26.3",
+  "name": "FramePress",
+  "icon": "assets/shaderflight/icon.png",
+  "description": "Compare rendering performance on a repeatable camera route, with or without Iris.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.shaderflight.FlightBench"] },
+  "mixins": ["shaderflight.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-key-mapping-api-v1": "*"
+  },
+  "suggests": {
+    "iris": ">=1.11.7"
+  }
+}

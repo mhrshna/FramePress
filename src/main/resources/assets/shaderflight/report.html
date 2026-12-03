@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="__BENCH_LANG__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="shaderflight-chart" content="6">
+<title>FramePress</title>
+<style>
+:root{--background:__BENCH_BACKGROUND__;--columns:__BENCH_COLUMNS__;--text:#fff;--quiet:#f2f4fa;--grid:#19243b52;--line:#ffffffb8;--toolbar:#171d304a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--background);color:var(--text);font:14px ui-monospace,Consolas,"Liberation Mono",monospace}
+main{max-width:1500px;margin:auto;padding:28px clamp(14px,4vw,64px) 42px}
+header{text-align:center;margin:0 0 26px}
+h1{font-size:clamp(24px,4vw,38px);line-height:1.15;margin:0;overflow-wrap:anywhere}
+#conditions{margin:12px 0 0;color:var(--quiet);font-size:clamp(14px,2.2vw,20px)}
+.tools{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:center;align-items:center;margin-bottom:26px}
+.tools label{display:flex;gap:8px;align-items:center}
+select{color:white;background:var(--columns);font:inherit;border:1px solid var(--line);border-radius:6px;padding:7px 9px;max-width:min(70vw,340px)}
+figure{margin:0;--plot:clamp(240px,54vh,490px)}
+.axis{align-self:start;height:var(--plot);position:relative;z-index:1}
+.axis-label{position:absolute;right:9px;transform:translateY(-50%);color:var(--quiet)}
+.axis-label::after{content:"";width:6px;right:-9px;top:50%;position:absolute;border-top:1px solid var(--line)}
+.plot-scroll{overflow-x:auto;min-width:0;padding:20px 0 4px;margin-top:-20px;scrollbar-color:var(--columns) transparent}
+#plot{--axis-width:53px;--column-width:96px;--labels-height:56px;display:grid;grid-template-columns:var(--axis-width) repeat(var(--count),minmax(var(--column-width),1fr));min-width:calc(var(--axis-width) + var(--count) * var(--column-width))}
+#plot.dense{--axis-width:116px;--column-width:56px;--labels-height:133px}
+.column{display:grid;grid-template-rows:var(--plot) minmax(var(--labels-height),auto);min-width:0}
+.track{position:relative;display:flex;align-items:flex-end;justify-content:center;min-width:0;background:repeating-linear-gradient(to top,transparent 0,transparent calc(20% - 1px),var(--grid) calc(20% - 1px),var(--grid) 20%)}
+.track::after{content:"";position:absolute;inset:auto 0 0;border-bottom:2px solid var(--line);pointer-events:none}
+.axis + .column .track::after{inset:0 0 0;border-inline-start:2px solid var(--line)}
+.track::before{content:"";position:absolute;inset:0 auto 0 50%;width:1px;background:#25293680;transform:translateX(-50%);pointer-events:none}
+.category{position:relative;padding:11px 4px 0;text-align:center;color:var(--quiet)}
+.category::before{content:"";position:absolute;inset:0 auto auto 50%;width:1px;height:6px;background:var(--line);transform:translateX(-50%)}
+.category span{display:block;overflow-wrap:anywhere}
+.dense .category span{position:absolute;right:50%;top:11px;width:max-content;max-width:min(280px,65vw);transform-origin:right top;transform:rotate(-44deg);text-align:right}
+.bar{position:relative;width:min(80%,84px);height:var(--height);min-height:1px;outline-offset:3px}
+.bar::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--columns),color-mix(in srgb,var(--columns) 90%,white));border-radius:3px 3px 0 0;transform-origin:center bottom}
+.bar:focus,.bar:hover{outline:2px solid var(--line)}
+.number{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);color:white;text-shadow:0 1px 2px #161c2c;white-space:nowrap}
+.animate .bar::before{animation:grow .68s cubic-bezier(.2,.78,.3,1) var(--delay) both}
+.animate .number{animation:reveal .22s ease-out calc(var(--delay) + .53s) both}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes reveal{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.animate .bar::before,.animate .number{animation:none}}
+#empty{text-align:center;padding:32px;color:var(--quiet)}
+details{padding:12px 16px;margin:10px 0;background:var(--toolbar);border-radius:8px}
+summary{cursor:pointer;font-weight:650}
+details p{margin:10px 0 0;color:var(--quiet);overflow-wrap:anywhere;line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+<header><h1 id="title"></h1><p id="conditions"></p></header>
+<section class="tools" data-aria="tools">
+<label><span data-label="runs"></span> <select id="runs"></select></label>
+<label><span data-label="scope"></span> <select id="scope"><option value="0" data-label="flight"></option></select></label>
+<label><span data-label="metric"></span> <select id="metric"><option value="averageFps">Avg FPS</option><option value="onePercentLow">1% low</option></select></label>
+</section>
+<figure data-aria="compare">
+<div class="plot-scroll"><div id="plot"></div></div>
+</figure>
+<p id="empty" hidden data-label="empty"></p>
+<section id="details" data-aria="conditions"></section>
+</main>
+<script type="application/json" id="data">__BENCH_DATA__</script>
+<script type="application/json" id="labels">__BENCH_LABELS__</script>
+<script>
+'use strict';
+const data = JSON.parse(document.getElementById('data').textContent);
+const byId = id => document.getElementById(id);
+const labels = JSON.parse(byId('labels').textContent);
+const runs = byId('runs'), scope = byId('scope'), metric = byId('metric');
+const fmt = new Intl.NumberFormat('en-US', {maximumFractionDigits:1, useGrouping:false});
+for (const node of document.querySelectorAll('[data-label]')) node.textContent = labels[node.dataset.label];
+for (const node of document.querySelectorAll('[data-aria]')) node.setAttribute('aria-label', labels[node.dataset.aria]);
+
+function text(tag, value, className) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  element.textContent = value;
+  return element;
+}
+
+function shaderLabel(name) {
+  return name === 'Без шейдеров' || name === 'No shaders' ? labels.noShaders : name.replace(/\.zip$/i, '');
+}
+
+function fitLabels(plot) {
+  if (!plot.classList.contains('dense')) {
+    for (const property of ['--axis-width', '--column-width', '--labels-height']) plot.style.removeProperty(property);
+    return;
+  }
+  const slant = 44 * Math.PI / 180;
+  const sine = Math.sin(slant), cosine = Math.cos(slant);
+  const sizes = [...plot.querySelectorAll('.category span')].map(label => ({
+    width:label.offsetWidth, height:label.offsetHeight
+  }));
+  const columnWidth = Math.max(56, ...sizes.map(({height}) => Math.ceil(height / sine + 6)));
+  const axisWidth = Math.max(53, ...sizes.map(({width}, i) =>
+    Math.ceil(width * cosine - (i + 0.5) * columnWidth + 5)));
+  const labelHeight = Math.max(56, ...sizes.map(({width, height}) => Math.ceil(width * sine + height * cosine + 16)));
+  plot.style.setProperty('--column-width', columnWidth + 'px');
+  plot.style.setProperty('--axis-width', axisWidth + 'px');
+  plot.style.setProperty('--labels-height', labelHeight + 'px');
+}
+
+function conditions(report) {
+  const parts = [];
+  if (report.height > 0) parts.push(report.height + 'p');
+  if (report.renderDistance > 0) parts.push(report.renderDistance + ' Chunk RD');
+  if (report.voxy === true || (report.voxy == null && report.mods?.some(mod => /^voxy(?:\s|$)/i.test(mod)))) {
+    parts.push('Voxy enabled');
+  }
+  if (report.distantHorizons === true) parts.push('DH');
+  return parts.join(', ');
+}
+
+runs.add(new Option(labels.all, '*'));
+data.forEach((run,index) => runs.add(new Option(run.label, String(index))));
+runs.closest('label').hidden = data.length === 1;
+
+function render(animate = false) {
+  const selected = runs.value === '*' ? data : [data[Number(runs.value)]];
+  const headers = new Set(selected.map(run => conditions(run.report)).filter(Boolean));
+  const routeNames = new Set(selected.map(run => run.report.routeName).filter(Boolean));
+  byId('title').textContent = routeNames.size === 1 ? [...routeNames][0] + ' Benchmark' : 'Benchmark · FPS';
+  byId('conditions').textContent = headers.size === 1 ? [...headers][0]
+    : headers.size > 1 ? labels.mixed : '';
+  const pointCount = Math.max(0, ...selected.flatMap(run => run.report.shaders.map(item => item.points.length)));
+  const previousScope = Math.min(Number(scope.value), pointCount);
+  scope.replaceChildren(new Option(labels.flight,'0'));
+  for (let point = 1; point <= pointCount; point++) scope.add(new Option(labels.point + ' ' + point, String(point)));
+  scope.value = previousScope;
+  scope.closest('label').hidden = pointCount === 0;
+
+  const rows = selected.flatMap(run => run.report.shaders.map(item => {
+    const stats = previousScope ? item.points[previousScope - 1] : item.flight;
+    return {run, name:shaderLabel(item.shader), stats, value:stats?.[metric.value]};
+  })).filter(row => Number.isFinite(row.value) && row.stats.frames > 0).sort((a,b) => a.value - b.value);
+
+  document.querySelector('figure').hidden = rows.length === 0;
+  byId('empty').hidden = rows.length > 0;
+
+  const plot = byId('plot');
+  const axis = text('div', '', 'axis');
+  axis.setAttribute('aria-hidden', 'true');
+  plot.replaceChildren(axis);
+  plot.classList.toggle('dense', rows.length > 6);
+  plot.classList.toggle('animate', animate);
+  const top = Math.max(5, (rows.at(-1)?.value ?? 0) * 1.10);
+  const unit = Math.pow(10, Math.floor(Math.log10(top / 5)));
+  const step = Math.ceil(top / (5 * unit)) * unit;
+  const max = 5 * step;
+  for (let tick = 0; tick <= 5; tick++) {
+    const label = text('span', fmt.format((5 - tick) * step), 'axis-label');
+    label.style.top = (tick * 20) + '%';
+    axis.append(label);
+  }
+  plot.style.setProperty('--count', Math.max(1, rows.length));
+  for (const [index, row] of rows.entries()) {
+    const name = selected.length > 1 ? row.name + ' · ' + row.run.label : row.name;
+    const info = name + ' | Avg FPS ' + fmt.format(row.stats.averageFps) +
+      ' | 1% low ' + fmt.format(row.stats.onePercentLow) + ' | ' + row.stats.frames + ' ' + labels.frames;
+    const column = text('div', '', 'column');
+    column.style.setProperty('--delay', Math.min(index * 15, 180) + 'ms');
+    const track = text('div', '', 'track');
+    const bar = text('div', '', 'bar');
+    bar.style.setProperty('--height', (row.value / max * 100) + '%');
+    bar.setAttribute('role', 'img');
+    bar.setAttribute('aria-label', info);
+    bar.title = info;
+    bar.tabIndex = 0;
+    bar.append(text('span', fmt.format(row.value), 'number'));
+    track.append(bar);
+    const category = text('div', '', 'category');
+    category.title = name;
+    category.append(text('span', name));
+    category.setAttribute('aria-hidden', 'true');
+    column.append(track, category);
+    plot.append(column);
+  }
+  fitLabels(plot);
+  const details = byId('details');
+  details.replaceChildren();
+  for (const run of selected) {
+    const report = run.report;
+    const card = document.createElement('details');
+    card.append(text('summary', run.label));
+    const speed = / · (\d+) (?:blocks\/s|бл\/с)$/.exec(report.speed ?? '')?.[1];
+    const speedLabel = labels['speed.' + speed] ?? report.speed;
+    card.append(text('p', [conditions(report), speedLabel, fmt.format(report.flightSeconds) + ' ' + labels.seconds].filter(Boolean).join(' · ')));
+    if (report.mods?.length) card.append(text('p', labels.mods + ': ' + report.mods.join(', ')));
+    for (const item of report.shaders) {
+      if (item.error) card.append(text('p', shaderLabel(item.shader) + ' · ' + item.error));
+      else if (item.framesOutsideLoadedChunks > 0) card.append(text('p', shaderLabel(item.shader) + ' · '
+        + item.framesOutsideLoadedChunks + ' ' + labels.unloaded));
+    }
+    details.append(card);
+  }
+}
+
+for (const input of [runs,scope,metric]) input.addEventListener('change', () => render());
+window.addEventListener('resize', () => fitLabels(byId('plot')));
+render(true);
+</script>
+</body>
+</html>
