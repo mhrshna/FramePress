@@ -1,6 +1,6 @@
 # FramePress
 
-[English](../README.md) · [Релизы](https://github.com/mhrshna/FramePress/releases)
+[English](../README.md) · [Скачать на CurseForge](https://www.curseforge.com/minecraft/mc-mods/framepress) · [Релизы](https://github.com/mhrshna/FramePress/releases)
 
 Клиентский мод для Minecraft Java Edition 26.3. Сравнивает установленные шейдерпаки Iris на одном маршруте камеры.
 

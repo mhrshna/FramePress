@@ -13,6 +13,7 @@
 </p>
 
 <p align="center">
+  <a href="https://www.curseforge.com/minecraft/mc-mods/framepress"><img alt="Download on CurseForge" src="https://img.shields.io/badge/CurseForge-Download-F16436?logo=curseforge&amp;logoColor=white"></a>
   <img alt="Minecraft 26.3" src="https://img.shields.io/badge/Minecraft-26.3-477a40">
   <img alt="Fabric" src="https://img.shields.io/badge/Loader-Fabric-c5b495">
   <img alt="Java 25" src="https://img.shields.io/badge/Java-25-785789">
