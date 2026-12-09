@@ -91,8 +91,13 @@ final class BenchmarkTravel {
 
     boolean canMove() {
         return server != null || (player.isSpectator() && connection != null
-            && (connection.getCommands().getRoot().getChild("tp") != null
-                || connection.getCommands().getRoot().getChild("teleport") != null));
+            && (hasCommand("tp")
+                || hasCommand("teleport")));
+    }
+
+    private boolean hasCommand(String name) {
+        var parsed = connection.commandSuggestions().parse(name, connection.getSuggestionsProvider());
+        return !parsed.parseResults().getContext().getNodes().isEmpty();
     }
 
     void follow(Vec3 anchor, long now) {
@@ -163,7 +168,7 @@ final class BenchmarkTravel {
     }
 
     private void sendTeleport(Vec3 position, Float yaw, Float pitch) {
-        String command = connection.getCommands().getRoot().getChild("tp") == null ? "teleport" : "tp";
+        String command = !hasCommand("tp") ? "teleport" : "tp";
         String destination = String.format(Locale.ROOT, "%s @s %.6f %.6f %.6f",
             command, position.x, position.y, position.z);
         if (yaw != null && pitch != null) {

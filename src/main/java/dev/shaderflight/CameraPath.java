@@ -142,10 +142,10 @@ final class CameraPath {
         Vec3 point = position[i].at(parameter - i);
         double start = distance[i * SAMPLES];
         double span = distance[(i + 1) * SAMPLES] - start;
-        double angleTime = span == 0 ? 0 : Mth.clamp((target - start) / span, 0, 1);
-        return new Pose(Mth.clamp(point.x, -30_000_000, 30_000_000),
-            Mth.clamp(point.y, -30_000_000, 30_000_000), Mth.clamp(point.z, -30_000_000, 30_000_000),
-            (float) Mth.wrapDegrees(yaw[i].at(angleTime)), (float) Mth.clamp(pitch[i].at(angleTime), -90, 90));
+        double angleTime = span == 0 ? 0 : Math.clamp((target - start) / span, 0, 1);
+        return new Pose(Math.clamp(point.x, -30_000_000, 30_000_000),
+            Math.clamp(point.y, -30_000_000, 30_000_000), Math.clamp(point.z, -30_000_000, 30_000_000),
+            (float) Mth.wrapDegrees(yaw[i].at(angleTime)), (float) Math.clamp(pitch[i].at(angleTime), -90, 90));
     }
 
     private static double[] angleVelocities(double[] angle, double[] spans) {

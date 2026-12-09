@@ -122,8 +122,8 @@ final class RouteLibrary extends BenchScreen {
         }
 
         @Override
-        public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y, float tick) {
-            super.extractRenderState(graphics, x, y, tick);
+        public void extractRenderState(GuiGraphicsExtractor graphics) {
+            super.extractRenderState(graphics);
             centered(graphics, Lang.t("route.name_summary", FlightBench.pointCount()), 29, MUTED);
         }
 

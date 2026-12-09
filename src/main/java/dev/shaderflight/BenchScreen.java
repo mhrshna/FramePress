@@ -45,8 +45,8 @@ abstract class BenchScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float tick) {
-        super.extractRenderState(graphics, mouseX, mouseY, tick);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         centered(graphics, title.getString(), 8, WHITE);
         if (error != null) {
             centered(graphics, error, height - 39, ORANGE);
@@ -111,8 +111,8 @@ abstract class BenchScreen extends Screen {
         }
 
         @Override
-        public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y, float tick) {
-            super.extractRenderState(graphics, x, y, tick);
+        public void extractRenderState(GuiGraphicsExtractor graphics) {
+            super.extractRenderState(graphics);
             String status = FlightBench.recording()
                 ? Lang.t("route.recorded", FlightBench.pointCount(), FlightBench.addKeyName())
                 : FlightBench.saved() == null ? Lang.t("route.need_points")
@@ -215,8 +215,8 @@ abstract class BenchScreen extends Screen {
         public void onClose() { minecraft.gui.setScreen(new Editor()); }
 
         @Override
-        public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y, float tick) {
-            super.extractRenderState(graphics, x, y, tick);
+        public void extractRenderState(GuiGraphicsExtractor graphics) {
+            super.extractRenderState(graphics);
             centered(graphics, Lang.t("setup.summary", selected.size(),
                 String.format(Locale.ROOT, "%.1f", speed.seconds(path))), 22, MUTED);
             centered(graphics, (page + 1) + " / " + Math.max(1, (packs.size() + rows() - 1) / rows()), height - 108, MUTED);
@@ -329,8 +329,8 @@ abstract class BenchScreen extends Screen {
         public void onClose() { minecraft.gui.setScreen(new ReportHistory()); }
 
         @Override
-        public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y, float tick) {
-            super.extractRenderState(graphics, x, y, tick);
+        public void extractRenderState(GuiGraphicsExtractor graphics) {
+            super.extractRenderState(graphics);
             centered(graphics, summary, 22, WHITE);
             for (int i = page * rows(); i < Math.min(lines.size(), (page + 1) * rows()); i++) {
                 Line line = lines.get(i);

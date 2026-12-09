@@ -2,11 +2,11 @@
 
 [English](../README.md) · [Скачать на CurseForge](https://www.curseforge.com/minecraft/mc-mods/framepress) · [Релизы](https://github.com/mhrshna/FramePress/releases)
 
-Клиентский мод для Minecraft Java Edition 26.3. Сравнивает установленные шейдерпаки Iris на одном маршруте камеры.
+Клиентский мод для Minecraft Java Edition 26.4. Сравнивает установленные шейдерпаки Iris на одном маршруте камеры.
 
 ## Установка
 
-Перенесите `framepress-0.5.2+26.3.jar` в папку `mods` профиля Minecraft 26.3. При обновлении замените предыдущий JAR. Нужны Java 25, Fabric Loader 0.19.5 или новее и Fabric API для 26.3. Для шейдерпаков нужен Iris с совместимым Sodium. Режим **Без шейдеров** работает и без Iris.
+Перенесите `framepress-0.5.3+26.4.jar` в папку `mods` профиля Minecraft 26.4. При обновлении замените предыдущий JAR. Нужны Java 25, Fabric Loader 0.20.1 или новее и Fabric API для 26.4. Для шейдерпаков нужен Iris с совместимым Sodium. Режим **Без шейдеров** работает и без Iris.
 
 ## Как провести тест
 

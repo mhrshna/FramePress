@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="https://www.curseforge.com/minecraft/mc-mods/framepress"><img alt="Download on CurseForge" src="https://img.shields.io/badge/CurseForge-Download-F16436?logo=curseforge&amp;logoColor=white"></a>
-  <img alt="Minecraft 26.3" src="https://img.shields.io/badge/Minecraft-26.3-477a40">
+  <img alt="Minecraft 26.4" src="https://img.shields.io/badge/Minecraft-26.4-477a40">
   <img alt="Fabric" src="https://img.shields.io/badge/Loader-Fabric-c5b495">
   <img alt="Java 25" src="https://img.shields.io/badge/Java-25-785789">
 </p>
@@ -30,7 +30,7 @@ FramePress flies a camera along a saved route and measures rendering performance
 
 ## Install
 
-1. Set up Minecraft Java Edition **26.3** with **Java 25**, **Fabric Loader 0.19.5 or later**, and **Fabric API for 26.3**.
+1. Set up Minecraft Java Edition **26.4** with **Java 25**, **Fabric Loader 0.20.1 or later**, and **Fabric API for 26.4**.
 2. Place the FramePress JAR from [Releases](https://github.com/mhrshna/FramePress/releases/latest) in your profile’s `mods` folder. If upgrading from Shader Flight Bench, replace the previous JAR.
 3. For shader benchmarks, install [Iris](https://github.com/IrisShaders/Iris) and its compatible Sodium version, then put the shader packs you want to test in `shaderpacks`.
 

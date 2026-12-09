@@ -108,8 +108,8 @@ final class ReportHistory extends BenchScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y, float tick) {
-        super.extractRenderState(graphics, x, y, tick);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         String status = loading ? Lang.t("history.loading")
             : entries.isEmpty() ? Lang.t("history.empty")
             : merging ? Lang.t("history.selected", selected.size()) : Lang.t("history.count", entries.size());

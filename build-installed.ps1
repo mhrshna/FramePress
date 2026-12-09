@@ -4,16 +4,16 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$version = '26.3'
-$loaderVersion = '0.19.5'
+$version = '26.4'
+$loaderVersion = '0.20.1'
 $build = Join-Path $PSScriptRoot 'build'
 $classes = Join-Path $build ("classes-" + [guid]::NewGuid().ToString("N"))
 $libs = Join-Path $build 'libs'
 $mc = Join-Path $MinecraftDir "versions/$version/$version.jar"
 $manifest = Get-Content -Raw -LiteralPath (Join-Path $MinecraftDir "versions/$version/$version.json") | ConvertFrom-Json
 $loader = Get-Content -Raw -LiteralPath (Join-Path $MinecraftDir "versions/fabric-loader-$loaderVersion-$version/fabric-loader-$loaderVersion-$version.json") | ConvertFrom-Json
-$iris = Join-Path $MinecraftDir 'mods/iris-fabric-1.11.7+mc26.3.jar'
-$api = Join-Path $MinecraftDir 'mods/fabric-api-0.165.0+26.3.jar'
+$iris = Join-Path $MinecraftDir 'mods/iris-fabric-1.12.3+mc26.4.jar'
+$api = Join-Path $MinecraftDir 'mods/fabric-api-0.169.2+26.4.jar'
 $null = New-Item -ItemType Directory -Force -Path $classes, $libs
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $apiZip = [IO.Compression.ZipFile]::OpenRead($api)
